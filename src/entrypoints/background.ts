@@ -5,6 +5,7 @@ import { syncRules } from '@/lib/dnr';
 import { isTrustedSender, respond } from '@/lib/handlers';
 import type { Request } from '@/lib/messages';
 import { setLocal, SETTINGS_KEY } from '@/lib/storage';
+import { reconcileSession, SESSION_END_ALARM, SESSION_TICK_ALARM } from '@/lib/session';
 import { PRESETS_ALARM, PRESETS_REFRESH_MINUTES, refreshPresets } from '@/presets/loader';
 
 /** Storage keys whose changes affect DNR rules. */
@@ -17,6 +18,7 @@ export default defineBackground(() => {
     // Materialise a licence so canUse() always has something to read.
     await setLocal('licence', await licenceService.getLicence());
     await syncRules();
+    await reconcileSession();
     await chrome.alarms.create(PRESETS_ALARM, {
       delayInMinutes: 1,
       periodInMinutes: PRESETS_REFRESH_MINUTES,
@@ -25,9 +27,15 @@ export default defineBackground(() => {
 
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === PRESETS_ALARM) void refreshPresets();
+    if (alarm.name === SESSION_END_ALARM || alarm.name === SESSION_TICK_ALARM) {
+      void reconcileSession();
+    }
   });
 
-  chrome.runtime.onStartup.addListener(() => void syncRules());
+  chrome.runtime.onStartup.addListener(() => {
+    void reconcileSession();
+    void syncRules();
+  });
 
   chrome.storage.onChanged.addListener((changes) => {
     if (Object.keys(changes).some((k) => RULE_KEYS.has(k))) void syncRules();

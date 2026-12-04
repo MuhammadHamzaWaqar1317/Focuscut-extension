@@ -5,7 +5,6 @@ export type Request =
   | { type: 'addSite'; domain: string }
   | { type: 'removeSite'; domain: string }
   | { type: 'startSession'; minutes: number }
-  | { type: 'stopSession' }
   | { type: 'setToggle'; presetId: string; toggleId: string; enabled: boolean }
   | {
       type: 'unlock';

@@ -1,6 +1,7 @@
 import { Ban, Settings as SettingsIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FocusSession } from '@/components/FocusSession';
 import { Messages } from '@/components/Messages';
 import { LockBadge } from '@/components/LockBadge';
 import { PresetToggles } from '@/components/PresetToggles';
@@ -57,6 +58,14 @@ export default function App() {
         </Button>
       </header>
       <Messages />
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Focus session</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FocusSession />
+        </CardContent>
+      </Card>
       {sitePresets.length > 0 && (
         <Card>
           <CardHeader>

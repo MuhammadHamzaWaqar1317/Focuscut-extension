@@ -1,6 +1,7 @@
 import { addSite, removeSite } from './blocklist';
 import { licenceService, mockLicenceService } from './licence';
 import { UserError, type Request, type Response } from './messages';
+import { startSession } from './session';
 import { setToggle } from './toggles';
 import { refreshPresets } from '@/presets/loader';
 
@@ -21,6 +22,8 @@ export async function handle(req: Request): Promise<unknown> {
       return addSite(req.domain);
     case 'removeSite':
       return removeSite(req.domain);
+    case 'startSession':
+      return startSession(req.minutes);
     case 'setToggle':
       return setToggle(req.presetId, req.toggleId, req.enabled);
     case 'refreshPresets':
