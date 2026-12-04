@@ -1,0 +1,15 @@
+# Added by code-review-graph
+.code-review-graph/
+
+node_modules/
+.output/
+.wxt/
+stats.html
+.env
+.env.local
+*.log
+test-results/
+playwright-report/
+blob-report/
+coverage/
+.DS_Store
