@@ -92,15 +92,15 @@ export async function relockSite(domain: string): Promise<void> {
  * Drop expired unlocks (the storage change triggers syncRules, which re-adds the DNR rule)
  * and re-arm alarms for unlocks still running. Safe to call any time.
  */
-export async function reconcileUnlocks(now = Date.now()): Promise<void> {
+export async function reconcileUnlocks(now = Date.now()): Promise<string[]> {
   const unlocks = await getLocal('unlocks');
   const active = Object.fromEntries(Object.entries(unlocks).filter(([, until]) => until > now));
-  if (Object.keys(active).length !== Object.keys(unlocks).length) {
-    await setLocal('unlocks', active);
-  }
+  const expired = Object.keys(unlocks).filter((d) => !(d in active));
+  if (expired.length > 0) await setLocal('unlocks', active);
   for (const [domain, until] of Object.entries(active)) {
     if (!(await chrome.alarms.get(RELOCK_ALARM_PREFIX + domain))) {
       await chrome.alarms.create(RELOCK_ALARM_PREFIX + domain, { when: until });
     }
   }
+  return expired;
 }

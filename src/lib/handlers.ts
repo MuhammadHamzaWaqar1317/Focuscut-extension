@@ -6,7 +6,8 @@ import { startSession } from './session';
 import { setToggle } from './toggles';
 import { beginUnlock, relockSite, unlockSite } from './unlock';
 import { refreshPresets } from '@/presets/loader';
-import { updateSettings } from './storage';
+import { getLocal, updateSettings } from './storage';
+import { reblock } from './reblock';
 import { SettingsSchema } from './schemas';
 
 /** True only for FocusCut's own pages (popup, options, blocked.html) — never content scripts. */
@@ -26,8 +27,13 @@ export async function handle(req: Request): Promise<unknown> {
       return addSite(req.domain);
     case 'removeSite':
       return removeSite(req.domain);
-    case 'startSession':
-      return startSession(req.minutes);
+    case 'startSession': {
+      // A session re-locks active unblocks; close those tabs' loophole too.
+      const wasUnlocked = Object.keys(await getLocal('unlocks'));
+      const session = await startSession(req.minutes);
+      await reblock(wasUnlocked);
+      return session;
+    }
     case 'beginUnlock':
       return beginUnlock(req.domain);
     case 'unlock': {
@@ -37,7 +43,8 @@ export async function handle(req: Request): Promise<unknown> {
       return until;
     }
     case 'relock':
-      return relockSite(req.domain);
+      await relockSite(req.domain);
+      return reblock([req.domain]);
     case 'setToggle':
       return setToggle(req.presetId, req.toggleId, req.enabled);
     case 'updateSettings': {

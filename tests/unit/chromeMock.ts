@@ -47,6 +47,7 @@ export function createChromeMock() {
   const onAlarm = event<[chrome.alarms.Alarm]>();
   const granted = new Set<string>();
   const tabsCreated: string[] = [];
+  const openTabs: { id: number; url: string }[] = [];
 
   const mock = {
     runtime: {
@@ -107,6 +108,24 @@ export function createChromeMock() {
         tabsCreated.push(p.url);
         return { id: tabsCreated.length };
       },
+      /** Like Chrome: URL filters only see tabs on hosts we hold permission for. */
+      async query(q: { url?: string[] }) {
+        return openTabs.filter((t) => {
+          if (!q.url) return true;
+          const host = new URL(t.url).hostname;
+          return q.url.some((pattern) => {
+            if (!granted.has(pattern)) return false;
+            const h = pattern.replace(/^\*:\/\//, '').replace(/\/\*$/, '');
+            return h.startsWith('*.') ? host.endsWith(h.slice(1)) : host === h;
+          });
+        });
+      },
+      async update(id: number, p: { url: string }) {
+        const tab = openTabs.find((t) => t.id === id);
+        if (!tab) throw new Error('No tab');
+        tab.url = p.url;
+        return tab;
+      },
     },
     /** Test helpers (not part of chrome). */
     _test: {
@@ -119,6 +138,7 @@ export function createChromeMock() {
       alarms,
       granted,
       tabsCreated,
+      openTabs,
     },
   };
   return mock;

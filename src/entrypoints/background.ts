@@ -2,6 +2,7 @@ import { defineBackground } from 'wxt/utils/define-background';
 import { ensureInstallId } from '@/lib/installId';
 import { licenceService } from '@/lib/licence';
 import { syncRules } from '@/lib/dnr';
+import { reblock } from '@/lib/reblock';
 import { isTrustedSender, respond } from '@/lib/handlers';
 import type { Request } from '@/lib/messages';
 import { setLocal, SETTINGS_KEY } from '@/lib/storage';
@@ -32,13 +33,14 @@ export default defineBackground(() => {
     if (alarm.name === SESSION_END_ALARM || alarm.name === SESSION_TICK_ALARM) {
       void reconcileSession();
     }
-    // Re-block: drop the expired unlock and rebuild rules (buildRules also ignores expired ones).
-    if (alarm.name.startsWith(RELOCK_ALARM_PREFIX)) void reconcileUnlocks().then(() => syncRules());
+    // Re-block: drop the expired unlock, rebuild rules and move open tabs to the blocked page.
+    if (alarm.name.startsWith(RELOCK_ALARM_PREFIX))
+      void reconcileUnlocks().then((expired) => reblock(expired));
   });
 
   chrome.runtime.onStartup.addListener(() => {
     void reconcileSession();
-    void reconcileUnlocks().then(() => syncRules());
+    void reconcileUnlocks().then((expired) => reblock(expired));
   });
 
   chrome.storage.onChanged.addListener((changes) => {

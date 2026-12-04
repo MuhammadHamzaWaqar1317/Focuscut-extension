@@ -46,6 +46,51 @@ test('friction unlock: sentence + reason opens the site, then it re-blocks', asy
   await expect(page).toHaveURL(new RegExp(`^chrome-extension://${extensionId}/blocked.html#`));
 });
 
+test('an open tab is moved to the blocked page when its unblock expires, without a reload', async ({
+  context,
+  setStorage,
+  sw,
+  extensionId,
+}) => {
+  const until = Date.now() + 3_000;
+  await setStorage('local', {
+    blocklist: [{ domain: 'youtube.com', addedAt: Date.now() }],
+    unlocks: { 'youtube.com': until },
+  });
+  // The same alarm unlockSite() schedules (unpacked extensions may use short alarm delays).
+  await sw.evaluate((when) => chrome.alarms.create('relock:youtube.com', { when }), until);
+
+  const page = await context.newPage();
+  await page.goto('https://www.youtube.com/watch?v=abc');
+  await expect(page.getByTestId('title')).toBeVisible();
+
+  // No navigation or reload from the user: the relock alarm handles it.
+  await expect(page).toHaveURL(
+    `chrome-extension://${extensionId}/blocked.html#https://www.youtube.com/watch?v=abc`,
+    { timeout: 15_000 },
+  );
+  await expect(page.getByTestId('blocked-domain')).toHaveText('youtube.com');
+});
+
+test('"Block now" in options re-blocks an open unblocked tab', async ({
+  context,
+  setStorage,
+  extensionId,
+}) => {
+  await setStorage('local', {
+    blocklist: [{ domain: 'youtube.com', addedAt: Date.now() }],
+    unlocks: { 'youtube.com': Date.now() + 10 * 60_000 },
+  });
+  const page = await context.newPage();
+  await page.goto('https://www.youtube.com/watch?v=abc');
+  await expect(page.getByTestId('title')).toBeVisible();
+
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await options.getByRole('button', { name: 'Block now' }).click();
+  await expect(page).toHaveURL(new RegExp(`^chrome-extension://${extensionId}/blocked.html#`));
+});
+
 test('timer method counts down and keeps the submit locked', async ({ context, setStorage }) => {
   await setStorage('local', { blocklist: [{ domain: 'youtube.com', addedAt: Date.now() }] });
   const page = await context.newPage();
