@@ -9,7 +9,10 @@ export const UrlRuleSchema = z.object({
   id: z.string(),
   /** Toggle that enables this rule. */
   toggle: z.string(),
-  /** RE2-compatible regex matched against the full URL (used by DNR and the content script). */
+  /**
+   * RE2-compatible regex that must match the WHOLE URL (end it with ".*$"): DNR replaces only the
+   * matched part when substituting. Used by DNR and by the content script for SPA navigation.
+   */
   regex: z.string(),
   action: z.discriminatedUnion('type', [
     z.object({
@@ -24,6 +27,8 @@ export type UrlRule = z.infer<typeof UrlRuleSchema>;
 
 export const HideSelectorSchema = z.object({
   toggle: z.string(),
+  /** Optional: only apply on pages whose pathname matches this regex (e.g. "^/$" for home). */
+  pathPattern: z.string().optional(),
   selectors: z.array(z.string().min(1)).min(1),
 });
 export type HideSelector = z.infer<typeof HideSelectorSchema>;

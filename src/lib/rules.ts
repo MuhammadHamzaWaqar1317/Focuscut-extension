@@ -89,10 +89,17 @@ export function buildRules(input: RuleInput): Rule[] {
               },
             }
           : {
+              // "block" for a preset shows FocusCut's page (explaining which toggle did it)
+              // rather than Chrome's error page. Preset regexes match the whole URL, so \0 is it.
               id: id++,
               priority: PRESET_RULE_PRIORITY,
               condition,
-              action: { type: BLOCK },
+              action: {
+                type: REDIRECT,
+                redirect: {
+                  regexSubstitution: `${input.blockedPageUrl}?preset=${encodeURIComponent(preset.id)}#\\0`,
+                },
+              },
             },
       );
     }

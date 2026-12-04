@@ -1,6 +1,8 @@
 import { addSite, removeSite } from './blocklist';
 import { licenceService, mockLicenceService } from './licence';
 import { UserError, type Request, type Response } from './messages';
+import { setToggle } from './toggles';
+import { refreshPresets } from '@/presets/loader';
 
 /** True only for FocusCut's own pages (popup, options, blocked.html) — never content scripts. */
 export function isTrustedSender(sender: chrome.runtime.MessageSender): boolean {
@@ -19,6 +21,10 @@ export async function handle(req: Request): Promise<unknown> {
       return addSite(req.domain);
     case 'removeSite':
       return removeSite(req.domain);
+    case 'setToggle':
+      return setToggle(req.presetId, req.toggleId, req.enabled);
+    case 'refreshPresets':
+      return refreshPresets();
     case 'licence':
       return licenceService[req.action]();
     case 'setMockPlan':

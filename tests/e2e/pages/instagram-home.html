@@ -1,6 +1,42 @@
 <!doctype html>
+<!-- Minimal stand-in for instagram.com, served at https://www.instagram.com/ (any path) -->
 <html>
+  <head>
+    <title>Instagram fixture</title>
+  </head>
   <body>
-    <h1>instagram-home</h1>
+    <nav>
+      <div data-testid="nav-home">
+        <div>
+          <span
+            ><div><a href="/">Home</a></div></span
+          >
+        </div>
+      </div>
+      <div data-testid="nav-explore">
+        <div>
+          <span
+            ><div><a href="/explore/">Explore</a></div></span
+          >
+        </div>
+      </div>
+      <div data-testid="nav-reels">
+        <div>
+          <span
+            ><div><a href="/reels/">Reels</a></div></span
+          >
+        </div>
+      </div>
+      <div data-testid="nav-direct">
+        <div>
+          <span
+            ><div><a href="/direct/inbox/">Messages</a></div></span
+          >
+        </div>
+      </div>
+    </nav>
+    <main role="main" data-testid="main">
+      <section data-testid="page-content">Page content</section>
+    </main>
   </body>
 </html>

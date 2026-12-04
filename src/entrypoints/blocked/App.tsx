@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Leaf, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Messages } from '@/components/Messages';
-import { parseBlockedHash } from '@/lib/blockedUrl';
+import { parseBlockedLocation } from '@/lib/blockedUrl';
 import { isUnlocked } from '@/lib/rules';
 import { isSessionActive } from '@/lib/session';
 import { formatDuration } from '@/lib/time';
@@ -11,8 +11,11 @@ import { useExt } from '@/store/hooks';
 import { Friction } from './Friction';
 
 export default function App() {
-  const [{ url, domain }] = useState(() => parseBlockedHash(location.hash));
-  const { session, unlocks, loaded } = useExt();
+  const [{ url, domain, presetId }] = useState(() =>
+    parseBlockedLocation(location.search, location.hash),
+  );
+  const { session, unlocks, loaded, presets } = useExt();
+  const preset = presetId ? presets.find((p) => p.id === presetId) : undefined;
   const now = useNow();
   const [unblocking, setUnblocking] = useState(false);
   const inSession = isSessionActive(session, now);
@@ -26,9 +29,11 @@ export default function App() {
           <h1 className="text-2xl font-semibold tracking-tight">Take a breath.</h1>
           <p className="text-muted-foreground">
             <span data-testid="blocked-domain" className="font-medium text-foreground">
-              {domain ?? 'This site'}
+              {presetId ? 'FocusCut' : (domain ?? 'This site')}
             </span>{' '}
-            is blocked so you can stay on what matters.
+            {presetId
+              ? `hides this part of ${preset?.name ?? 'the site'} for you. The rest of the site still works.`
+              : 'is blocked so you can stay on what matters.'}
           </p>
         </div>
 
@@ -57,17 +62,29 @@ export default function App() {
             >
               <ArrowLeft /> Go back
             </Button>
-            {domain && (
+            {presetId ? (
               <Button
                 variant="link"
                 size="sm"
-                disabled={inSession}
-                onClick={() => setUnblocking(true)}
-                title={inSession ? 'Unblocking is disabled during a focus session' : undefined}
+                onClick={() =>
+                  void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#presets') })
+                }
               >
-                {inSession && <Lock />}
-                {inSession ? 'Locked until the session ends' : 'Unblock'}
+                Change what FocusCut hides
               </Button>
+            ) : (
+              domain && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  disabled={inSession}
+                  onClick={() => setUnblocking(true)}
+                  title={inSession ? 'Unblocking is disabled during a focus session' : undefined}
+                >
+                  {inSession && <Lock />}
+                  {inSession ? 'Locked until the session ends' : 'Unblock'}
+                </Button>
+              )
             )}
           </div>
         )}

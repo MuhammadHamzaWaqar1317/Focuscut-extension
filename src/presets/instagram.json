@@ -1,0 +1,56 @@
+{
+  "id": "instagram",
+  "name": "Instagram",
+  "version": 1,
+  "matches": ["*://*.instagram.com/*"],
+  "domains": ["instagram.com"],
+  "toggles": [
+    {
+      "id": "reels",
+      "label": "Hide Reels",
+      "description": "The Reels tab and the /reels/ feed. Reels sent to you in DMs still open."
+    },
+    {
+      "id": "feed",
+      "label": "Hide the home feed",
+      "description": "Posts and stories on the home page. Direct messages keep working."
+    },
+    {
+      "id": "explore",
+      "label": "Hide Explore",
+      "description": "The Explore tab and its endless grid."
+    }
+  ],
+  "hideSelectors": [
+    {
+      "toggle": "reels",
+      "selectors": [
+        "a[href=\"/reels/\"]",
+        "div:has(> div > span > div > a[href=\"/reels/\"])",
+        "a[href^=\"/reels/\"][role=\"link\"]"
+      ]
+    },
+    {
+      "toggle": "feed",
+      "pathPattern": "^/$",
+      "selectors": ["main[role=\"main\"]"]
+    },
+    {
+      "toggle": "explore",
+      "selectors": ["a[href=\"/explore/\"]", "div:has(> div > span > div > a[href=\"/explore/\"])"]
+    },
+    {
+      "toggle": "explore",
+      "pathPattern": "^/explore/",
+      "selectors": ["main[role=\"main\"]"]
+    }
+  ],
+  "urlRules": [
+    {
+      "id": "reels-feed",
+      "toggle": "reels",
+      "regex": "^https?://(www\\.)?instagram\\.com/reels/?(\\?.*)?$",
+      "action": { "type": "redirect", "substitution": "https://www.instagram.com/direct/inbox/" }
+    }
+  ]
+}

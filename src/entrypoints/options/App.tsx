@@ -1,6 +1,8 @@
 import { Section } from '@/components/Section';
 import { BlocklistEditor } from '@/components/BlocklistEditor';
 import { Messages } from '@/components/Messages';
+import { PresetToggles } from '@/components/PresetToggles';
+import { PresetUpdates } from '@/components/PresetUpdates';
 
 export default function App() {
   return (
@@ -18,6 +20,14 @@ export default function App() {
         description="Visiting these sites shows a calm reminder instead."
       >
         <BlocklistEditor />
+      </Section>
+      <Section
+        id="presets"
+        title="Partial blocking"
+        description="Keep the useful parts of a site and hide the rest. Changes apply instantly."
+      >
+        <PresetToggles />
+        <PresetUpdates />
       </Section>
     </main>
   );

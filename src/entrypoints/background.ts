@@ -5,6 +5,7 @@ import { syncRules } from '@/lib/dnr';
 import { isTrustedSender, respond } from '@/lib/handlers';
 import type { Request } from '@/lib/messages';
 import { setLocal, SETTINGS_KEY } from '@/lib/storage';
+import { PRESETS_ALARM, PRESETS_REFRESH_MINUTES, refreshPresets } from '@/presets/loader';
 
 /** Storage keys whose changes affect DNR rules. */
 const RULE_KEYS = new Set(['blocklist', 'unlocks', 'presetsCache', SETTINGS_KEY]);
@@ -16,6 +17,14 @@ export default defineBackground(() => {
     // Materialise a licence so canUse() always has something to read.
     await setLocal('licence', await licenceService.getLicence());
     await syncRules();
+    await chrome.alarms.create(PRESETS_ALARM, {
+      delayInMinutes: 1,
+      periodInMinutes: PRESETS_REFRESH_MINUTES,
+    });
+  });
+
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === PRESETS_ALARM) void refreshPresets();
   });
 
   chrome.runtime.onStartup.addListener(() => void syncRules());

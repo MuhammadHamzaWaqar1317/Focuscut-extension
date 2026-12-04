@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Messages } from '@/components/Messages';
 import { LockBadge } from '@/components/LockBadge';
+import { PresetToggles } from '@/components/PresetToggles';
+import { hostMatches } from '@/lib/domain';
 import { siteLimit } from '@/lib/features';
 import { useBlockSite } from '@/hooks/useBlockSite';
 import { useCurrentDomain } from '@/hooks/useCurrentTab';
 import { useExt } from '@/store/hooks';
 
-function CurrentSite() {
-  const domain = useCurrentDomain();
+function CurrentSite({ domain }: { domain: string | null }) {
   const { blocklist, licence, busy } = useExt();
   const blockSite = useBlockSite();
   if (!domain) {
@@ -36,6 +37,12 @@ function CurrentSite() {
 }
 
 export default function App() {
+  const domain = useCurrentDomain();
+  const { presets } = useExt();
+  const sitePresets = domain
+    ? presets.filter((p) => p.domains.some((d) => hostMatches(domain, d))).map((p) => p.id)
+    : [];
+
   return (
     <main className="w-[360px] space-y-3 p-3">
       <header className="flex items-center justify-between">
@@ -50,12 +57,22 @@ export default function App() {
         </Button>
       </header>
       <Messages />
+      {sitePresets.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Hide on this site</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <PresetToggles only={sitePresets} compact />
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="text-sm">This site</CardTitle>
         </CardHeader>
         <CardContent>
-          <CurrentSite />
+          <CurrentSite domain={domain} />
         </CardContent>
       </Card>
     </main>

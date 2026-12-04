@@ -1,6 +1,24 @@
 <!doctype html>
 <html>
+  <head>
+    <title>YouTube watch fixture</title>
+  </head>
   <body>
-    <h1>youtube-watch</h1>
+    <ytd-app>
+      <ytd-watch-flexy>
+        <div id="primary">
+          <div class="html5-video-player" data-testid="player">
+            <video></video>
+            <div class="ytp-endscreen-content" data-testid="endscreen">Up next wall</div>
+            <div class="ytp-ce-element" data-testid="end-card">End card</div>
+          </div>
+          <h1 data-testid="title">Watching a video</h1>
+          <ytd-comments id="comments" data-testid="comments">Comments</ytd-comments>
+        </div>
+        <div id="secondary">
+          <div id="related" data-testid="related">Recommended videos</div>
+        </div>
+      </ytd-watch-flexy>
+    </ytd-app>
   </body>
 </html>

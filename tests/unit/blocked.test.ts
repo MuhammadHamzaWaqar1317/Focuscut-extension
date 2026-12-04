@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { parseBlockedHash } from '@/lib/blockedUrl';
+import { parseBlockedLocation } from '@/lib/blockedUrl';
 import { formatDuration } from '@/lib/time';
 
-describe('parseBlockedHash', () => {
+describe('parseBlockedLocation', () => {
   it('extracts URL and domain, keeping query and fragment intact', () => {
-    expect(parseBlockedHash('#https://www.reddit.com/r/a?b=1&c=2#top')).toEqual({
+    expect(parseBlockedLocation('', '#https://www.reddit.com/r/a?b=1&c=2#top')).toEqual({
       url: 'https://www.reddit.com/r/a?b=1&c=2#top',
       domain: 'reddit.com',
+      presetId: null,
     });
   });
   it('rejects non-web URLs', () => {
-    expect(parseBlockedHash('#javascript:alert(1)')).toEqual({ url: null, domain: null });
-    expect(parseBlockedHash('')).toEqual({ url: null, domain: null });
+    expect(parseBlockedLocation('', '#javascript:alert(1)')).toEqual({
+      url: null,
+      domain: null,
+      presetId: null,
+    });
+    expect(parseBlockedLocation('', '')).toEqual({ url: null, domain: null, presetId: null });
   });
 });
 
@@ -23,4 +28,12 @@ describe('formatDuration', () => {
     [3_723_000, '1:02:03'],
     [-5, '0:00'],
   ])('%i ms -> %s', (ms, out) => expect(formatDuration(ms)).toBe(out));
+});
+
+describe('preset blocks', () => {
+  it('reads the preset id from the query', () => {
+    expect(
+      parseBlockedLocation('?preset=youtube', '#https://www.youtube.com/shorts/abc').presetId,
+    ).toBe('youtube');
+  });
 });
