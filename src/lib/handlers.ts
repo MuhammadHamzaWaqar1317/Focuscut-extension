@@ -1,0 +1,41 @@
+import { addSite, removeSite } from './blocklist';
+import { licenceService, mockLicenceService } from './licence';
+import { UserError, type Request, type Response } from './messages';
+
+/** True only for FocusCut's own pages (popup, options, blocked.html) — never content scripts. */
+export function isTrustedSender(sender: chrome.runtime.MessageSender): boolean {
+  if (sender.id !== chrome.runtime.id) return false;
+  const origin = chrome.runtime.getURL('/');
+  return (
+    typeof sender.url === 'string' &&
+    sender.url.startsWith(origin) &&
+    !sender.tab?.url?.startsWith('http')
+  );
+}
+
+export async function handle(req: Request): Promise<unknown> {
+  switch (req.type) {
+    case 'addSite':
+      return addSite(req.domain);
+    case 'removeSite':
+      return removeSite(req.domain);
+    case 'licence':
+      return licenceService[req.action]();
+    case 'setMockPlan':
+      if (!mockLicenceService || !import.meta.env.DEV) {
+        throw new UserError('Plan switching is only available in development builds.');
+      }
+      return mockLicenceService.setMockPlan(req.plan);
+    default:
+      throw new UserError(`Unsupported request: ${(req as { type: string }).type}`);
+  }
+}
+
+export async function respond(req: Request): Promise<Response> {
+  try {
+    return { ok: true, data: (await handle(req)) ?? null };
+  } catch (err) {
+    if (!(err instanceof UserError)) console.error('[FocusCut]', err);
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

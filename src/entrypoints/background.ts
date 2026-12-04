@@ -1,11 +1,36 @@
 import { defineBackground } from 'wxt/utils/define-background';
 import { ensureInstallId } from '@/lib/installId';
 import { licenceService } from '@/lib/licence';
+import { syncRules } from '@/lib/dnr';
+import { isTrustedSender, respond } from '@/lib/handlers';
+import type { Request } from '@/lib/messages';
+import { setLocal, SETTINGS_KEY } from '@/lib/storage';
+
+/** Storage keys whose changes affect DNR rules. */
+const RULE_KEYS = new Set(['blocklist', 'unlocks', 'presetsCache', SETTINGS_KEY]);
 
 export default defineBackground(() => {
+  // All listeners are registered synchronously so a restarted worker receives the waking event.
   chrome.runtime.onInstalled.addListener(async () => {
     await ensureInstallId();
-    // Materialise a free licence so canUse() always has something to read.
-    await licenceService.getLicence().then((l) => chrome.storage.local.set({ licence: l }));
+    // Materialise a licence so canUse() always has something to read.
+    await setLocal('licence', await licenceService.getLicence());
+    await syncRules();
+  });
+
+  chrome.runtime.onStartup.addListener(() => void syncRules());
+
+  chrome.storage.onChanged.addListener((changes) => {
+    if (Object.keys(changes).some((k) => RULE_KEYS.has(k))) void syncRules();
+  });
+
+  // Granting host access later (e.g. after the popup closed mid-prompt) upgrades hard blocks to redirects.
+  chrome.permissions.onAdded.addListener(() => void syncRules());
+  chrome.permissions.onRemoved.addListener(() => void syncRules());
+
+  chrome.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
+    if (!isTrustedSender(sender)) return false;
+    void respond(msg).then(sendResponse);
+    return true; // async response
   });
 });

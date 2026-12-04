@@ -1,3 +1,24 @@
+import { Section } from '@/components/Section';
+import { BlocklistEditor } from '@/components/BlocklistEditor';
+import { Messages } from '@/components/Messages';
+
 export default function App() {
-  return <main className="p-4">FocusCut settings</main>;
+  return (
+    <main className="mx-auto max-w-2xl space-y-4 px-4 py-8">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">FocusCut</h1>
+        <p className="text-sm text-muted-foreground">
+          Block the distracting parts of the web. Everything stays in this browser.
+        </p>
+      </header>
+      <Messages />
+      <Section
+        id="sites"
+        title="Blocked sites"
+        description="Visiting these sites shows a calm reminder instead."
+      >
+        <BlocklistEditor />
+      </Section>
+    </main>
+  );
 }

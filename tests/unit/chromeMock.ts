@@ -92,6 +92,8 @@ export function createChromeMock() {
       onAlarm,
     },
     permissions: {
+      onAdded: event(),
+      onRemoved: event(),
       async contains(p: { origins?: string[] }) {
         return (p.origins ?? []).every((o) => granted.has(o));
       },

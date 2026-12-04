@@ -20,8 +20,6 @@ export type Licence = z.infer<typeof LicenceSchema>;
 export const BlockedSiteSchema = z.object({
   domain: z.string(),
   addedAt: z.number(),
-  /** true = redirect to blocked.html (needs host permission); false = hard block. */
-  redirect: z.boolean(),
 });
 export type BlockedSite = z.infer<typeof BlockedSiteSchema>;
 
