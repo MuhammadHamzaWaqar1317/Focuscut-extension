@@ -6,6 +6,7 @@ import { isTrustedSender, respond } from '@/lib/handlers';
 import type { Request } from '@/lib/messages';
 import { setLocal, SETTINGS_KEY } from '@/lib/storage';
 import { reconcileSession, SESSION_END_ALARM, SESSION_TICK_ALARM } from '@/lib/session';
+import { reconcileUnlocks, RELOCK_ALARM_PREFIX } from '@/lib/unlock';
 import { PRESETS_ALARM, PRESETS_REFRESH_MINUTES, refreshPresets } from '@/presets/loader';
 
 /** Storage keys whose changes affect DNR rules. */
@@ -19,6 +20,7 @@ export default defineBackground(() => {
     await setLocal('licence', await licenceService.getLicence());
     await syncRules();
     await reconcileSession();
+    await reconcileUnlocks();
     await chrome.alarms.create(PRESETS_ALARM, {
       delayInMinutes: 1,
       periodInMinutes: PRESETS_REFRESH_MINUTES,
@@ -30,11 +32,13 @@ export default defineBackground(() => {
     if (alarm.name === SESSION_END_ALARM || alarm.name === SESSION_TICK_ALARM) {
       void reconcileSession();
     }
+    // Re-block: drop the expired unlock and rebuild rules (buildRules also ignores expired ones).
+    if (alarm.name.startsWith(RELOCK_ALARM_PREFIX)) void reconcileUnlocks().then(() => syncRules());
   });
 
   chrome.runtime.onStartup.addListener(() => {
     void reconcileSession();
-    void syncRules();
+    void reconcileUnlocks().then(() => syncRules());
   });
 
   chrome.storage.onChanged.addListener((changes) => {

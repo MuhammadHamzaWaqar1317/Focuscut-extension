@@ -25,6 +25,12 @@ const localSchemas = {
   licence: { schema: LicenceSchema.nullable(), fallback: () => null },
   installId: { schema: z.string().nullable(), fallback: () => null },
   presetsCache: { schema: PresetsCacheSchema.nullable(), fallback: () => null },
+  challenge: {
+    schema: z
+      .object({ domain: z.string(), sentence: z.string(), startedAt: z.number() })
+      .nullable(),
+    fallback: () => null,
+  },
 } as const;
 
 type LocalSchemas = typeof localSchemas;

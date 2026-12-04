@@ -4,17 +4,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LockBadge } from '@/components/LockBadge';
 import { siteLimit } from '@/lib/features';
+import { isUnlocked } from '@/lib/rules';
 import { isSessionActive } from '@/lib/session';
+import { formatDuration } from '@/lib/time';
 import { useBlockSite } from '@/hooks/useBlockSite';
 import { useNow } from '@/hooks/useNow';
 import { act } from '@/store/extSlice';
 import { useAppDispatch, useExt } from '@/store/hooks';
 
 export function BlocklistEditor() {
-  const { blocklist, licence, session, busy } = useExt();
+  const { blocklist, licence, session, unlocks, busy } = useExt();
   const dispatch = useAppDispatch();
   const blockSite = useBlockSite();
-  const now = useNow(5000);
+  const now = useNow(1000);
   const [value, setValue] = useState('');
   const limit = siteLimit(licence);
   const atLimit = blocklist.length >= limit;
@@ -57,7 +59,20 @@ export function BlocklistEditor() {
         <ul className="divide-y rounded-md border" aria-label="Blocked sites">
           {blocklist.map((s) => (
             <li key={s.domain} className="flex items-center justify-between px-3 py-2 text-sm">
-              <span>{s.domain}</span>
+              <span className="flex-1">{s.domain}</span>
+              {isUnlocked(unlocks, s.domain, now) && (
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  Unblocked · {formatDuration((unlocks[s.domain] ?? now) - now)} left
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void dispatch(act({ type: 'relock', domain: s.domain }))}
+                  >
+                    Block now
+                  </Button>
+                </span>
+              )}
               <Button
                 variant="ghost"
                 size="icon"

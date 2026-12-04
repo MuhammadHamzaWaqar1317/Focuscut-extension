@@ -1,8 +1,10 @@
 import { addSite, removeSite } from './blocklist';
+import { syncRules } from './dnr';
 import { licenceService, mockLicenceService } from './licence';
 import { UserError, type Request, type Response } from './messages';
 import { startSession } from './session';
 import { setToggle } from './toggles';
+import { beginUnlock, relockSite, unlockSite } from './unlock';
 import { refreshPresets } from '@/presets/loader';
 
 /** True only for FocusCut's own pages (popup, options, blocked.html) — never content scripts. */
@@ -24,6 +26,16 @@ export async function handle(req: Request): Promise<unknown> {
       return removeSite(req.domain);
     case 'startSession':
       return startSession(req.minutes);
+    case 'beginUnlock':
+      return beginUnlock(req.domain);
+    case 'unlock': {
+      const until = await unlockSite(req);
+      // Rules must be lifted before the page navigates back to the site.
+      await syncRules();
+      return until;
+    }
+    case 'relock':
+      return relockSite(req.domain);
     case 'setToggle':
       return setToggle(req.presetId, req.toggleId, req.enabled);
     case 'refreshPresets':

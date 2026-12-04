@@ -3,6 +3,7 @@ import { BlocklistEditor } from '@/components/BlocklistEditor';
 import { Messages } from '@/components/Messages';
 import { PresetToggles } from '@/components/PresetToggles';
 import { PresetUpdates } from '@/components/PresetUpdates';
+import { UnlockHistory } from '@/components/UnlockHistory';
 
 export default function App() {
   return (
@@ -28,6 +29,13 @@ export default function App() {
       >
         <PresetToggles />
         <PresetUpdates />
+      </Section>
+      <Section
+        id="history"
+        title="Unblock history"
+        description="Reasons you gave when unblocking. Stored only on this device."
+      >
+        <UnlockHistory />
       </Section>
     </main>
   );

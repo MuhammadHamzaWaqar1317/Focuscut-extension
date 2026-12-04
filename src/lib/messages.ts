@@ -6,14 +6,15 @@ export type Request =
   | { type: 'removeSite'; domain: string }
   | { type: 'startSession'; minutes: number }
   | { type: 'setToggle'; presetId: string; toggleId: string; enabled: boolean }
+  | { type: 'beginUnlock'; domain: string }
   | {
       type: 'unlock';
       domain: string;
       minutes: UnlockMinutes;
       reason: string;
       method: 'timer' | 'sentence';
-      /** Epoch ms when the friction challenge started; enforced server-side for "timer". */
-      challengeStartedAt: number;
+      /** The sentence as typed, for method "sentence". */
+      typed?: string;
     }
   | { type: 'relock'; domain: string }
   | { type: 'licence'; action: 'signIn' | 'signOut' | 'refresh' | 'openUpgrade' | 'openBilling' }
