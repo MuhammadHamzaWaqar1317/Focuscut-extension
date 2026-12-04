@@ -6,6 +6,8 @@ import { startSession } from './session';
 import { setToggle } from './toggles';
 import { beginUnlock, relockSite, unlockSite } from './unlock';
 import { refreshPresets } from '@/presets/loader';
+import { updateSettings } from './storage';
+import { SettingsSchema } from './schemas';
 
 /** True only for FocusCut's own pages (popup, options, blocked.html) — never content scripts. */
 export function isTrustedSender(sender: chrome.runtime.MessageSender): boolean {
@@ -38,6 +40,19 @@ export async function handle(req: Request): Promise<unknown> {
       return relockSite(req.domain);
     case 'setToggle':
       return setToggle(req.presetId, req.toggleId, req.enabled);
+    case 'updateSettings': {
+      // Preset toggles go through setToggle (session guard); only plain settings here.
+      const patch = SettingsSchema.pick({
+        frictionMode: true,
+        defaultUnlockMinutes: true,
+        customSessionMinutes: true,
+      })
+        .partial()
+        .strict()
+        .safeParse(req.patch);
+      if (!patch.success) throw new UserError('Invalid setting.');
+      return updateSettings(patch.data);
+    }
     case 'refreshPresets':
       return refreshPresets();
     case 'licence':

@@ -1,6 +1,7 @@
 import { Ban, Settings as SettingsIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AccountButtons } from '@/components/Account';
 import { FocusSession } from '@/components/FocusSession';
 import { Messages } from '@/components/Messages';
 import { LockBadge } from '@/components/LockBadge';
@@ -46,8 +47,10 @@ export default function App() {
 
   return (
     <main className="w-[360px] space-y-3 p-3">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center gap-1">
         <h1 className="text-base font-semibold tracking-tight">FocusCut</h1>
+        <div className="flex-1" />
+        <AccountButtons />
         <Button
           variant="ghost"
           size="icon"

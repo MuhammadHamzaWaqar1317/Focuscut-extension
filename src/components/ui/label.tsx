@@ -3,6 +3,12 @@ import { cn } from '@/lib/utils';
 
 export function Label({ className, ...props }: React.ComponentProps<'label'>) {
   return (
-    <label className={cn('text-sm font-medium leading-none select-none', className)} {...props} />
+    <label
+      className={cn(
+        'flex items-center gap-2 text-sm font-medium leading-none select-none',
+        className,
+      )}
+      {...props}
+    />
   );
 }

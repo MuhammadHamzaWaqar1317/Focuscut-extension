@@ -55,6 +55,15 @@ export const test = base.extend<Fixtures>({
   sw: async ({ context }, use) => {
     let [sw] = context.serviceWorkers();
     sw ??= await context.waitForEvent('serviceworker');
+    // Wait for onInstalled to finish so tests don't race the default free licence write.
+    await sw.evaluate(async () => {
+      for (let i = 0; i < 50; i++) {
+        const v = await chrome.storage.local.get(['installId', 'licence']);
+        if (v.installId && v.licence) return;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      throw new Error('onInstalled did not complete');
+    });
     await use(sw);
   },
   extensionId: async ({ sw }, use) => {

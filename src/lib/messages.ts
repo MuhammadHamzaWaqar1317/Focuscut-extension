@@ -1,4 +1,4 @@
-import type { Licence, UnlockMinutes } from './schemas';
+import type { Licence, Settings, UnlockMinutes } from './schemas';
 
 /** Every state-changing action goes through the service worker, which enforces the rules. */
 export type Request =
@@ -19,7 +19,13 @@ export type Request =
   | { type: 'relock'; domain: string }
   | { type: 'licence'; action: 'signIn' | 'signOut' | 'refresh' | 'openUpgrade' | 'openBilling' }
   | { type: 'setMockPlan'; plan: Licence['plan'] }
-  | { type: 'refreshPresets' };
+  | { type: 'refreshPresets' }
+  | {
+      type: 'updateSettings';
+      patch: Partial<
+        Pick<Settings, 'frictionMode' | 'defaultUnlockMinutes' | 'customSessionMinutes'>
+      >;
+    };
 
 export type Response<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
 
