@@ -5,7 +5,8 @@ import { syncRules } from '@/lib/dnr';
 import { reblock } from '@/lib/reblock';
 import { isTrustedSender, respond } from '@/lib/handlers';
 import type { Request } from '@/lib/messages';
-import { setLocal, SETTINGS_KEY } from '@/lib/storage';
+import { getLocal, setLocal, SETTINGS_KEY } from '@/lib/storage';
+import { originsFor } from '@/lib/domain';
 import { reconcileSession, SESSION_END_ALARM, SESSION_TICK_ALARM } from '@/lib/session';
 import { reconcileUnlocks, RELOCK_ALARM_PREFIX } from '@/lib/unlock';
 import { PRESETS_ALARM, PRESETS_REFRESH_MINUTES, refreshPresets } from '@/presets/loader';
@@ -48,7 +49,18 @@ export default defineBackground(() => {
   });
 
   // Granting host access later (e.g. after the popup closed mid-prompt) upgrades hard blocks to redirects.
-  chrome.permissions.onAdded.addListener(() => void syncRules());
+  // Also re-block tabs on sites that just became reachable, e.g. the tab the user blocked
+  // from the popup if the popup closed during the permission prompt.
+  chrome.permissions.onAdded.addListener(
+    (p) =>
+      void getLocal('blocklist').then((list) =>
+        reblock(
+          list
+            .map((s) => s.domain)
+            .filter((d) => originsFor(d).some((o) => p.origins?.includes(o))),
+        ),
+      ),
+  );
   chrome.permissions.onRemoved.addListener(() => void syncRules());
 
   chrome.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {

@@ -9,10 +9,10 @@ import { PresetToggles } from '@/components/PresetToggles';
 import { hostMatches } from '@/lib/domain';
 import { siteLimit } from '@/lib/features';
 import { useBlockSite } from '@/hooks/useBlockSite';
-import { useCurrentDomain } from '@/hooks/useCurrentTab';
+import { useCurrentTab, type CurrentTab } from '@/hooks/useCurrentTab';
 import { useExt } from '@/store/hooks';
 
-function CurrentSite({ domain }: { domain: string | null }) {
+function CurrentSite({ domain, tabId, url }: CurrentTab) {
   const { blocklist, licence, busy } = useExt();
   const blockSite = useBlockSite();
   if (!domain) {
@@ -30,7 +30,11 @@ function CurrentSite({ domain }: { domain: string | null }) {
       ) : atLimit ? (
         <LockBadge label="Limit reached" />
       ) : (
-        <Button size="sm" disabled={busy} onClick={() => void blockSite(domain)}>
+        <Button
+          size="sm"
+          disabled={busy}
+          onClick={() => void blockSite(domain, tabId !== null && url ? { tabId, url } : undefined)}
+        >
           <Ban /> Block this site
         </Button>
       )}
@@ -39,7 +43,8 @@ function CurrentSite({ domain }: { domain: string | null }) {
 }
 
 export default function App() {
-  const domain = useCurrentDomain();
+  const current = useCurrentTab();
+  const { domain } = current;
   const { presets } = useExt();
   const sitePresets = domain
     ? presets.filter((p) => p.domains.some((d) => hostMatches(domain, d))).map((p) => p.id)
@@ -84,7 +89,7 @@ export default function App() {
           <CardTitle className="text-sm">This site</CardTitle>
         </CardHeader>
         <CardContent>
-          <CurrentSite domain={domain} />
+          <CurrentSite {...current} />
         </CardContent>
       </Card>
     </main>

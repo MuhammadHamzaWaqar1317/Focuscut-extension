@@ -16,6 +16,25 @@ test('blocked site with host access redirects to the calm blocked page', async (
   await expect(page.getByRole('button', { name: 'Unblock' })).toBeEnabled();
 });
 
+test('blocking a site moves its already-open tabs to the blocked page', async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await context.newPage();
+  await tab.goto('https://www.youtube.com/watch?v=abc');
+  await expect(tab.getByTestId('title')).toBeVisible();
+
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  // youtube.com is a manifest host permission, so no permission prompt appears.
+  await options.getByLabel('Website to block').fill('youtube.com');
+  await options.getByRole('button', { name: 'Block', exact: true }).click();
+
+  await expect(tab).toHaveURL(
+    `chrome-extension://${extensionId}/blocked.html#https://www.youtube.com/watch?v=abc`,
+  );
+});
+
 test('blocked site without host access is hard-blocked', async ({ context, setStorage }) => {
   await setStorage('local', { blocklist: [{ domain: 'example.com', addedAt: Date.now() }] });
   const page = await context.newPage();

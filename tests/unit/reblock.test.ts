@@ -52,6 +52,14 @@ describe('re-blocking open tabs', () => {
     expect(tabs[0]?.url).toMatch(/blocked\.html#/);
   });
 
+  it('blocking a site also blocks tabs already open on it', async () => {
+    const c = chromeMock();
+    await chrome.permissions.request({ origins: originsFor('reddit.com') });
+    c._test.openTabs.push({ id: 7, url: 'https://old.reddit.com/r/all' });
+    expect((await respond({ type: 'addSite', domain: 'reddit.com' })).ok).toBe(true);
+    expect(c._test.openTabs[0]?.url).toBe(`${BLOCKED}https://old.reddit.com/r/all`);
+  });
+
   it('cannot find tabs on hard-blocked sites (no host access) and does not fail', async () => {
     await setLocal('blocklist', [{ domain: 'reddit.com', addedAt: 0 }]);
     chromeMock()._test.openTabs.push({ id: 1, url: 'https://reddit.com/' });

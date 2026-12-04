@@ -23,8 +23,12 @@ export function isTrustedSender(sender: chrome.runtime.MessageSender): boolean {
 
 export async function handle(req: Request): Promise<unknown> {
   switch (req.type) {
-    case 'addSite':
-      return addSite(req.domain);
+    case 'addSite': {
+      const domain = await addSite(req.domain);
+      // Also block tabs already open on the site (where we have access to find them).
+      await reblock([domain]);
+      return domain;
+    }
     case 'removeSite':
       return removeSite(req.domain);
     case 'startSession': {
